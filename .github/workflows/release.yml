@@ -5,6 +5,9 @@
 # version baked into the OCI label (so the published image is reproducible from
 # the repo — not hand-built).
 #
+# Prerelease tags (anything with a hyphen, like `v0.4.0-rc.1`) publish only
+# their own `:vX.Y.Z-rc.N` tag, so `:latest` stays on the last full release.
+#
 # Requires two repo secrets (Settings → Secrets and variables → Actions):
 #   DOCKERHUB_USERNAME  — the Docker Hub account (e.g. dervish)
 #   DOCKERHUB_TOKEN     — a Docker Hub access token with push scope
@@ -48,5 +51,5 @@ jobs:
           build-args: |
             PANEL_VERSION=${{ github.ref_name }}
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/panelsxr:latest
+            ${{ !contains(github.ref_name, '-') && format('{0}/panelsxr:latest', secrets.DOCKERHUB_USERNAME) || '' }}
             ${{ secrets.DOCKERHUB_USERNAME }}/panelsxr:${{ github.ref_name }}
